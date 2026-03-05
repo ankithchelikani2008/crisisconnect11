@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020a0f">
+<title>CRISIS CONNECT · Bhimavaram</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --red:#ff2d20;--red-dim:#ff2d2022;--red-glow:rgba(255,45,32,.35);
+  --amber:#ff9500;--amber-dim:#ff950018;
+  --green:#34c759;--green-dim:#34c75918;
+  --blue:#0a84ff;--blue-dim:#0a84ff15;
+  --cyan:#32d7ff;--cyan-dim:#32d7ff12;
+  --purple:#bf5af2;--purple-dim:#bf5af218;
+  --bg:#020a0f;--bg2:#05131c;--bg3:#0a1f2e;
+  --card:#07161f;--card2:#0d2030;
+  --border:#0f2d3e;--border2:#1a3d52;
+  --text:#dff0fb;--text2:#89b8cc;--text3:#3a6a80;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --font:'Space Grotesk',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:var(--font);color:var(--text);touch-action:manipulation;-webkit-text-size-adjust:100%;}
+
+/* ═══════════════════ UTILITY ═══════════════════ */
+.hidden{opacity:0!important;pointer-events:none!important;}
+.mono{font-family:var(--mono);}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ═══════════════════ SCREENS ═══════════════════ */
+.screen{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  z-index:100;transition:opacity .3s,transform .3s;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(8px);}
+
+/* ═══════════════════ LANDING ═══════════════════ */
+#screenLanding{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% 0%,rgba(10,132,255,.12) 0%,transparent 65%),
+    linear-gradient(rgba(10,132,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(10,132,255,.025) 1px,transparent 1px);
+  background-size:100% 100%,32px 32px,32px 32px;
+  padding:max(20px,var(--safe-top)) 16px max(24px,var(--safe-bottom));
+  justify-content:center;
+}
+.land-wrap{width:100%;max-width:440px;}
+.land-hero{text-align:center;margin-bottom:24px;}
+.land-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,45,32,.1);border:1px solid rgba(255,45,32,.3);
+  border-radius:20px;padding:4px 12px;
+  font-size:.62rem;font-family:var(--mono);color:var(--red);letter-spacing:1px;
+  margin-bottom:14px;
+}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulseRed 1.2s infinite;}
+@keyframes pulseRed{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--red-glow);}50%{opacity:.7;box-shadow:0 0 0 6px transparent;}}
+.land-title{font-family:var(--display);font-size:clamp(3rem,12vw,5rem);letter-spacing:4px;line-height:.9;margin-bottom:6px;}
+.land-title span{color:var(--red);}
+.land-sub{font-family:var(--mono);font-size:.58rem;letter-spacing:3px;color:var(--text2);text-transform:uppercase;}
+
+/* Room section */
+.section-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin-bottom:12px;
+}
+.section-label{font-size:.57rem;font-family:var(--mono);color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.room-row{display:flex;gap:8px;}
+.room-input{
+  flex:1;background:var(--bg2);border:1.5px solid var(--border);
+  color:var(--cyan);padding:12px 14px;border-radius:9px;
+  font-family:var(--mono);font-size:1.1rem;letter-spacing:4px;
+  outline:none;text-align:center;min-height:46px;transition:border-color .2s;
+}
+.room-input:focus{border-color:var(--blue);}
+.gen-btn{
+  background:var(--bg2);border:1.5px solid var(--border);color:var(--text2);
+  padding:12px 14px;border-radius:9px;cursor:pointer;
+  font-family:var(--mono);font-size:.72rem;white-space:nowrap;
+  min-height:46px;transition:all .2s;
+}
+.gen-btn:hover,.gen-btn:active{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+
+/* Status row */
+.status-row{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.status-dot.ok{background:var(--green);animation:pulseGreen 1.5s infinite;}
+@keyframes pulseGreen{0%,100%{opacity:1;}50%{opacity:.4;}}
+.status-txt{font-family:var(--mono);font-size:.58rem;color:var(--text2);}
+
+/* How-to */
+.howto{
+  background:rgba(10,132,255,.06);border:1px solid rgba(10,132,255,.18);
+  border-radius:11px;padding:12px 14px;margin-bottom:12px;
+}
+.howto-title{font-size:.6rem;font-family:var(--mono);color:var(--blue);letter-spacing:2px;margin-bottom:8px;}
+.howto-steps{display:flex;flex-direction:column;gap:5px;}
+.hs{display:flex;align-items:flex-start;gap:9px;font-size:.65rem;color:var(--text2);line-height:1.5;}
+.hs-num{
+  width:18px;height:18px;border-radius:50%;background:rgba(10,132,255,.2);border:1px solid rgba(10,132,255,.35);
+  color:var(--blue);font-size:.55rem;font-family:var(--mono);font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+
+/* Role cards */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.role-btn{
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:13px;padding:20px 12px;cursor:pointer;
+  transition:all .22s;text-align:center;min-height:110px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  position:relative;overflow:hidden;
+}
+.role-btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;}
+.role-btn.citizen::before{background:radial-gradient(ellipse at 50% 0%,rgba(10,132,255,.15),transparent 65%);}
+.role-btn.admin::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,45,32,.15),transparent 65%);}
+.role-btn:hover::before,.role-btn:active::before{opacity:1;}
+.role-btn:hover,.role-btn:active{border-color:var(--border2);transform:translateY(-1px);}
+.role-btn.citizen:hover,.role-btn.citizen:active{border-color:rgba(10,132,255,.5);}
+.role-btn.admin:hover,.role-btn.admin:active{border-color:rgba(255,45,32,.5);}
+.r-icon{font-size:2.2rem;}
+.r-title{font-family:var(--display);font-size:1.3rem;letter-spacing:2px;}
+.role-btn.citizen .r-title{color:var(--blue);}
+.role-btn.admin .r-title{color:var(--red);}
+.r-desc{font-size:.56rem;color:var(--text3);line-height:1.5;font-family:var(--mono);}
+
+/* ═══════════════════ AUTH ═══════════════════ */
+#screenUserAuth,#screenAdminAuth{
+  background:var(--bg);
+  padding:max(12px,var(--safe-top)) 16px max(24px,var(--safe-bottom));
+}
+.auth-wrap{width:100%;max-width:440px;margin:0 auto;}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:.62rem;color:var(--text3);
+  cursor:pointer;margin-bottom:16px;padding:6px 0;
+  transition:color .2s;
+}
+.back-btn:hover{color:var(--text2);}
+.auth-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.auth-header{margin-bottom:16px;}
+.auth-dept-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:20px;font-family:var(--mono);font-size:.58rem;
+  margin-bottom:8px;
+}
+.auth-dept-badge.citizen{background:var(--blue-dim);border:1px solid rgba(10,132,255,.25);color:var(--blue);}
+.auth-dept-badge.admin{background:var(--red-dim);border:1px solid rgba(255,45,32,.25);color:var(--red);}
+.auth-title{font-family:var(--display);font-size:1.8rem;letter-spacing:2px;margin-bottom:3px;}
+.auth-sub{font-size:.62rem;color:var(--text3);font-family:var(--mono);}
+.field-group{margin-bottom:12px;}
+.flabel{display:block;font-size:.55rem;font-family:var(--mono);letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:5px;}
+.finput{
+  width:100%;background:var(--bg2);border:1.5px solid var(--border);
+  color:var(--text);padding:11px 13px;border-radius:9px;
+  font-family:var(--font);font-size:.88rem;outline:none;
+  transition:border-color .2s,background .2s;min-height:44px;
+}
+.finput:focus{border-color:var(--blue);background:var(--bg3);}
+textarea.finput{min-height:80px;resize:none;line-height:1.6;}
+.info-box{
+  background:rgba(52,199,89,.06);border:1px solid rgba(52,199,89,.2);
+  border-radius:9px;padding:10px 13px;font-size:.62rem;color:var(--green);
+  font-family:var(--mono);margin-bottom:12px;line-height:1.7;
+}
+.submit-btn{
+  width:100%;padding:14px;border-radius:9px;border:none;
+  font-family:var(--display);font-size:1.1rem;letter-spacing:3px;
+  cursor:pointer;transition:all .2s;min-height:50px;position:relative;overflow:hidden;
+}
+.submit-btn.blue{background:var(--blue);color:#fff;}
+.submit-btn.red{background:var(--red);color:#fff;}
+.submit-btn:active{opacity:.85;transform:scale(.99);}
+
+/* Dept picker */
+.dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.dept-btn{
+  background:var(--bg2);border:1.5px solid var(--border);
+  border-radius:9px;padding:13px 8px;cursor:pointer;
+  text-align:center;transition:all .2s;min-height:74px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+.dept-btn.sel,.dept-btn:active{border-color:var(--red);background:var(--red-dim);}
+.dept-icon{font-size:1.6rem;}
+.dept-name{font-size:.62rem;font-family:var(--mono);color:var(--red);font-weight:500;}
+
+/* ═══════════════════ TOPBAR ═══════════════════ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;padding-top:max(0px,var(--safe-top));
+  height:calc(52px + max(0px,var(--safe-top)));
+  background:rgba(2,10,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;
+  position:sticky;top:0;z-index:50;
+}
+.tb-logo{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.tb-sigil{
+  width:22px;height:22px;position:relative;
+  background:var(--red);clip-path:polygon(50% 0%,100% 100%,0% 100%);
+  animation:sigil 3s infinite;flex-shrink:0;
+}
+@keyframes sigil{0%,100%{filter:drop-shadow(0 0 4px var(--red));}50%{filter:drop-shadow(0 0 10px var(--red));}}
+.tb-name{font-family:var(--display);font-size:1.1rem;letter-spacing:3px;color:var(--text);}
+.tb-name span{color:var(--red);}
+.tb-center{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;}
+.tb-badge{
+  font-family:var(--mono);font-size:.5rem;letter-spacing:1px;
+  padding:3px 8px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tb-badge.blue{background:var(--blue-dim);border:1px solid rgba(10,132,255,.25);color:var(--blue);}
+.tb-badge.red{background:var(--red-dim);border:1px solid rgba(255,45,32,.25);color:var(--red);}
+.net-pill{
+  display:flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:.5rem;padding:4px 8px;
+  border-radius:20px;border:1px solid;flex-shrink:0;
+}
+.net-pill.live{border-color:rgba(52,199,89,.35);color:var(--green);background:var(--green-dim);}
+.net-pill.local{border-color:rgba(255,149,0,.3);color:var(--amber);background:var(--amber-dim);}
+.net-pill.conn{border-color:rgba(10,132,255,.3);color:var(--blue);background:var(--blue-dim);}
+.ndot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.ndot.live{background:var(--green);animation:pulseGreen 1.4s infinite;}
+.ndot.local{background:var(--amber);animation:pulseAmber 1s infinite;}
+.ndot.conn{background:var(--blue);animation:pulseBlue 0.6s infinite;}
+@keyframes pulseAmber{0%,100%{opacity:1;}50%{opacity:.3;}}
+@keyframes pulseBlue{0%,100%{opacity:1;}50%{opacity:.4;}}
+.tb-btn{
+  background:transparent;border:1px solid var(--border);color:var(--text3);
+  padding:6px 10px;border-radius:7px;cursor:pointer;
+  font-family:var(--mono);font-size:.6rem;flex-shrink:0;min-height:34px;min-width:40px;
+  transition:all .2s;
+}
+.tb-btn:hover,.tb-btn:active{border-color:var(--red);color:var(--red);}
+
+/* ═══════════════════ USER DASHBOARD ═══════════════════ */
+#screenUser{overflow:hidden;background:var(--bg);}
+.user-layout{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;}
+.user-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(20px,var(--safe-bottom));}
+@media(min-width:640px){.user-scroll{display:grid;grid-template-columns:1fr 1fr;align-content:start;}}
+
+/* Location Banner — shown when location unknown */
+.loc-banner{
+  background:linear-gradient(135deg,rgba(255,149,0,.12),rgba(255,149,0,.06));
+  border:1.5px solid rgba(255,149,0,.35);border-radius:12px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:all .2s;
+}
+.loc-banner:active{background:rgba(255,149,0,.18);}
+.loc-banner-icon{font-size:1.8rem;flex-shrink:0;}
+.loc-banner-text{flex:1;}
+.loc-banner-title{font-weight:600;font-size:.88rem;color:var(--amber);margin-bottom:2px;}
+.loc-banner-sub{font-size:.62rem;color:var(--text3);font-family:var(--mono);}
+.loc-banner-action{font-family:var(--mono);font-size:.58rem;color:var(--amber);padding:6px 11px;border:1px solid rgba(255,149,0,.35);border-radius:7px;white-space:nowrap;}
+
+/* SOS Grid */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;}
+.panel-title{font-size:.55rem;font-family:var(--mono);letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.sos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sos-btn{
+  border:1.5px solid;border-radius:11px;padding:16px 10px;cursor:pointer;
+  transition:all .2s;text-align:center;min-height:96px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  position:relative;overflow:hidden;background:var(--bg2);
+}
+.sos-btn::after{
+  content:'';position:absolute;inset:0;opacity:0;
+  transition:opacity .2s;
+}
+.sos-btn:active::after{opacity:1;}
+.sos-btn:active{transform:scale(.97);}
+
+.sos-btn.police{border-color:rgba(191,90,242,.3);}
+.sos-btn.police::after{background:rgba(191,90,242,.1);}
+.sos-btn.hospital{border-color:rgba(52,199,89,.3);}
+.sos-btn.hospital::after{background:rgba(52,199,89,.1);}
+.sos-btn.fire{border-color:rgba(255,45,32,.3);}
+.sos-btn.fire::after{background:rgba(255,45,32,.1);}
+.sos-btn.flood{border-color:rgba(50,215,255,.3);}
+.sos-btn.flood::after{background:rgba(50,215,255,.1);}
+
+.sos-icon{font-size:1.9rem;position:relative;z-index:1;}
+.sos-name{font-family:var(--display);font-size:1.05rem;letter-spacing:2px;position:relative;z-index:1;}
+.sos-btn.police .sos-name{color:var(--purple);}
+.sos-btn.hospital .sos-name{color:var(--green);}
+.sos-btn.fire .sos-name{color:var(--red);}
+.sos-btn.flood .sos-name{color:var(--cyan);}
+.sos-num{font-family:var(--mono);font-size:.55rem;color:var(--text3);position:relative;z-index:1;}
+
+/* Quick SOS */
+.quick-sos{
+  background:linear-gradient(135deg,rgba(255,45,32,.14),rgba(255,45,32,.07));
+  border:1.5px solid rgba(255,45,32,.4);border-radius:12px;
+  padding:14px 16px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:12px;
+}
+.quick-sos:active{transform:scale(.98);background:rgba(255,45,32,.22);}
+.quick-sos-icon{font-size:2.2rem;flex-shrink:0;animation:sosIcon 2s infinite;}
+@keyframes sosIcon{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+.quick-sos-text{flex:1;}
+.quick-sos-title{font-family:var(--display);font-size:1.4rem;letter-spacing:3px;color:var(--red);line-height:1;}
+.quick-sos-sub{font-size:.62rem;color:var(--text2);margin-top:3px;line-height:1.5;}
+.quick-sos-arrow{font-size:1.4rem;color:var(--red);opacity:.6;}
+
+/* Location panel */
+.loc-status-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:20px;font-family:var(--mono);font-size:.58rem;margin-bottom:10px;
+}
+.loc-status-chip.ok{background:var(--green-dim);border:1px solid rgba(52,199,89,.25);color:var(--green);}
+.loc-status-chip.warn{background:var(--amber-dim);border:1px solid rgba(255,149,0,.25);color:var(--amber);}
+.loc-status-chip.err{background:var(--red-dim);border:1px solid rgba(255,45,32,.2);color:var(--red);}
+.loc-coords-box{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:10px;}
+.loc-coords-main{font-family:var(--mono);font-size:.82rem;color:var(--cyan);font-weight:500;margin-bottom:2px;}
+.loc-coords-addr{font-family:var(--mono);font-size:.56rem;color:var(--text3);}
+.loc-acc{font-family:var(--mono);font-size:.54rem;margin-top:4px;}
+.loc-acc.good{color:var(--green);}
+.loc-acc.ok{color:var(--amber);}
+.loc-acc.bad{color:var(--red);}
+.loc-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.loc-action-btn{
+  padding:11px;border-radius:9px;border:1.5px solid var(--border);
+  background:var(--bg2);color:var(--text2);cursor:pointer;
+  font-family:var(--mono);font-size:.62rem;text-align:center;
+  transition:all .2s;min-height:40px;
+}
+.loc-action-btn.primary{border-color:rgba(10,132,255,.35);color:var(--blue);background:var(--blue-dim);}
+.loc-action-btn:active{transform:scale(.98);}
+#userMiniMap{height:148px;border-radius:9px;overflow:hidden;border:1px solid var(--border);}
+.loc-quality-bar{height:4px;border-radius:2px;background:var(--border);margin-top:8px;overflow:hidden;}
+.loc-quality-fill{height:100%;border-radius:2px;transition:width 1s,background 1s;}
+
+/* Alert log */
+.log-scroll{max-height:200px;overflow-y:auto;}
+.log-item{
+  border-left:2.5px solid var(--lc,var(--blue));border-radius:0 8px 8px 0;
+  padding:9px 11px;margin-bottom:6px;background:var(--bg2);
+  animation:slideIn .25s ease-out;
+}
+@keyframes slideIn{from{transform:translateX(-8px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.log-type{font-weight:600;font-size:.78rem;color:var(--lc,var(--blue));margin-bottom:2px;}
+.log-meta{font-family:var(--mono);font-size:.53rem;color:var(--text3);margin-bottom:3px;}
+.log-msg{font-size:.65rem;color:var(--text2);}
+.log-delivery{font-family:var(--mono);font-size:.54rem;margin-top:4px;}
+
+/* AI Panel */
+.ai-panel-wrap{display:flex;flex-direction:column;}
+.ai-quick-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.ai-chip{
+  background:var(--bg2);border:1px solid var(--border);color:var(--text3);
+  padding:5px 10px;border-radius:20px;font-size:.58rem;cursor:pointer;
+  transition:all .2s;min-height:30px;font-family:var(--mono);
+}
+.ai-chip:active{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+.ai-msgs{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px;margin-bottom:8px;}
+.ai-msg{padding:10px 12px;border-radius:10px;font-size:.74rem;line-height:1.65;max-width:92%;white-space:pre-wrap;}
+.ai-msg.bot{background:rgba(10,132,255,.08);border-left:2.5px solid var(--blue);align-self:flex-start;}
+.ai-msg.user{background:rgba(191,90,242,.08);border-right:2.5px solid var(--purple);align-self:flex-end;text-align:right;}
+.ai-input-row{display:flex;gap:7px;}
+.ai-input{
+  flex:1;background:var(--bg2);border:1.5px solid var(--border);
+  color:var(--text);padding:10px 13px;border-radius:9px;
+  font-family:var(--font);font-size:.85rem;outline:none;min-height:44px;
+  transition:border-color .2s;
+}
+.ai-input:focus{border-color:var(--blue);}
+.ai-send{
+  background:var(--blue);border:none;color:#fff;
+  padding:10px 14px;border-radius:9px;cursor:pointer;
+  font-family:var(--display);font-size:.9rem;letter-spacing:2px;
+  flex-shrink:0;min-height:44px;min-width:60px;transition:all .2s;
+}
+.ai-send:active{background:#0070d0;}
+.typing-dots span{
+  display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--blue);margin:0 2px;animation:tdot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.15s;}
+.typing-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes tdot{0%,70%,100%{transform:scale(0.5);opacity:.3;}35%{transform:scale(1);opacity:1;}}
+
+/* ═══════════════════ MODAL ═══════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(2,10,15,.88);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);z-index:500;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+  padding-bottom:max(0px,var(--safe-bottom));
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:20px 20px 0 0;padding:20px 18px max(24px,var(--safe-bottom));
+  width:100%;max-width:520px;transform:translateY(20px);
+  transition:transform .25s;
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+@media(min-width:520px){
+  .modal-overlay{align-items:center;padding-bottom:0;}
+  .modal-sheet{border-radius:16px;max-width:440px;padding:22px 22px;}
+}
+.modal-drag-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 16px;}
+.modal-type-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:20px;font-family:var(--mono);font-size:.57rem;
+  margin-bottom:10px;
+}
+.modal-title{font-family:var(--display);font-size:1.7rem;letter-spacing:2px;margin-bottom:4px;}
+.modal-sub{font-family:var(--mono);font-size:.6rem;color:var(--text3);margin-bottom:14px;}
+
+/* Scenario picker */
+.scenario-label{font-size:.54rem;font-family:var(--mono);letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:7px;}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+.sc-btn{
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  padding:9px 10px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:7px;
+}
+.sc-btn.sel,.sc-btn:active{border-color:var(--sc-c,var(--blue));background:rgba(var(--sc-rgb,10,132,255),.08);}
+.sc-icon{font-size:1.1rem;flex-shrink:0;}
+.sc-text{font-size:.62rem;color:var(--text2);line-height:1.35;}
+
+/* Loc preview in modal */
+.loc-preview{
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  padding:9px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.loc-preview-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.loc-preview-coords{font-family:var(--mono);font-size:.65rem;color:var(--cyan);}
+.loc-preview-sub{font-family:var(--mono);font-size:.54rem;color:var(--text3);margin-top:1px;}
+.loc-preview-acc{font-family:var(--mono);font-size:.54rem;margin-top:2px;}
+
+.modal-footer{display:flex;gap:9px;margin-top:12px;}
+.modal-cancel{
+  flex:1;padding:13px;border:1px solid var(--border);background:var(--bg2);
+  color:var(--text3);border-radius:9px;font-family:var(--mono);font-size:.72rem;
+  cursor:pointer;min-height:48px;transition:all .2s;
+}
+.modal-cancel:active{border-color:var(--red);color:var(--red);}
+.modal-send{
+  flex:2;padding:13px;border:none;border-radius:9px;
+  font-family:var(--display);font-size:1rem;letter-spacing:3px;
+  cursor:pointer;transition:all .2s;min-height:48px;
+}
+.modal-send:disabled{opacity:.4;cursor:not-allowed;}
+.modal-send:not(:disabled):active{opacity:.85;}
+
+/* ═══════════════════ ADMIN DASHBOARD ═══════════════════ */
+#screenAdmin{overflow:hidden;background:var(--bg);}
+.admin-layout{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;}
+.admin-tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.admin-tab{
+  flex:1;padding:10px 4px;font-family:var(--mono);font-size:.58rem;
+  text-align:center;cursor:pointer;color:var(--text3);border:none;
+  background:transparent;transition:all .2s;min-height:44px;border-bottom:2px solid transparent;
+}
+.admin-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.admin-pane{flex:1;overflow:hidden;display:none;flex-direction:column;min-height:0;}
+.admin-pane.active{display:flex;}
+@media(min-width:768px){
+  .admin-tabs{display:none;}
+  .admin-desk{flex:1;display:grid;grid-template-columns:290px 1fr 270px;overflow:hidden;min-height:0;}
+  .admin-pane{display:flex!important;}
+}
+.admin-mob-only{display:flex!important;flex-direction:column;}
+@media(min-width:768px){.admin-mob-only{display:none!important;}.admin-desk{display:grid!important;}}
+
+/* Inbox */
+.inbox-col{
+  background:var(--card);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.inbox-hdr{
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0;
+}
+.inbox-hdr-title{font-family:var(--mono);font-size:.54rem;letter-spacing:2px;color:var(--text3);}
+.inbox-count-badge{
+  background:var(--red);color:#fff;border-radius:20px;
+  padding:2px 8px;font-size:.6rem;font-family:var(--mono);font-weight:700;
+}
+.inbox-list{flex:1;overflow-y:auto;padding:8px;}
+.alert-card{
+  border-left:3px solid var(--ac,var(--blue));border-radius:0 9px 9px 0;
+  padding:10px 12px;margin-bottom:6px;cursor:pointer;
+  background:var(--bg2);transition:all .2s;
+}
+.alert-card:active,.alert-card.sel{background:var(--bg3);border-left-color:var(--ac,var(--blue));}
+.ac-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.ac-type{font-weight:700;font-size:.82rem;color:var(--ac,var(--blue));}
+.ac-status-badge{font-family:var(--mono);font-size:.52rem;padding:2px 7px;border-radius:10px;}
+.ac-status-badge.new{background:rgba(255,45,32,.2);color:var(--red);}
+.ac-status-badge.dispatched{background:rgba(10,132,255,.2);color:var(--blue);}
+.ac-status-badge.resolved{background:rgba(52,199,89,.2);color:var(--green);}
+.ac-sender{font-size:.65rem;color:var(--text2);margin-bottom:2px;}
+.ac-time{font-family:var(--mono);font-size:.5rem;color:var(--text3);}
+.ac-msg{font-size:.64rem;color:var(--text);border-top:1px solid var(--border);padding-top:5px;margin-top:5px;line-height:1.4;}
+.ac-coords-line{font-family:var(--mono);font-size:.5rem;color:var(--cyan);margin-top:3px;}
+.new-ping{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--red);margin-right:5px;vertical-align:middle;
+  animation:pulseRed 1s infinite;
+}
+
+/* Scenario tag on card */
+.ac-scenario{
+  font-family:var(--mono);font-size:.5rem;padding:2px 7px;border-radius:5px;
+  background:rgba(50,215,255,.1);color:var(--cyan);margin-top:4px;display:inline-block;
+}
+
+/* Map col */
+.map-col{position:relative;overflow:hidden;flex:1;}
+#adminMap,#adminMapMobile{position:absolute;inset:0;width:100%;height:100%;}
+.map-overlay{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(2,10,15,.6) 100%);
+  pointer-events:none;z-index:5;
+}
+.map-hud{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:rgba(2,10,15,.88);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;
+  font-family:var(--mono);font-size:.6rem;color:var(--cyan);
+  z-index:10;pointer-events:none;white-space:nowrap;
+  backdrop-filter:blur(8px);
+}
+
+/* Detail col */
+.detail-col{background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.detail-body{flex:1;overflow-y:auto;padding:12px;}
+.detail-empty{color:var(--text3);font-size:.68rem;text-align:center;padding:24px 10px;font-family:var(--mono);line-height:2;}
+.detail-type-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.detail-type-badge{
+  padding:5px 12px;border-radius:20px;font-family:var(--display);
+  font-size:.85rem;letter-spacing:2px;
+}
+.detail-scenario-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  padding:9px 12px;margin-bottom:10px;
+}
+.detail-scenario-title{font-family:var(--mono);font-size:.52rem;color:var(--text3);letter-spacing:1px;margin-bottom:4px;}
+.detail-scenario-text{font-size:.68rem;color:var(--text2);line-height:1.6;}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:.68rem;margin-top:7px;gap:10px;}
+.detail-lbl{color:var(--text3);flex-shrink:0;font-family:var(--mono);font-size:.58rem;}
+.detail-val{text-align:right;word-break:break-all;font-size:.66rem;}
+.act-btn{
+  width:100%;padding:12px;border:none;border-radius:9px;
+  font-family:var(--display);font-size:.9rem;letter-spacing:2px;
+  cursor:pointer;transition:all .2s;margin-top:7px;min-height:44px;
+}
+.act-btn:active{opacity:.8;transform:scale(.99);}
+.act-dispatch{background:var(--red);color:#fff;}
+.act-contact{background:var(--blue);color:#fff;}
+.act-resolve{background:var(--green);color:#000;}
+
+/* Admin AI */
+.admin-ai-panel{
+  border-top:1px solid var(--border);padding:10px 12px;
+  display:flex;flex-direction:column;height:200px;flex-shrink:0;
+  padding-bottom:max(10px,var(--safe-bottom));
+}
+.aai-title{font-family:var(--mono);font-size:.52rem;letter-spacing:2px;color:var(--text3);margin-bottom:7px;text-transform:uppercase;}
+.aai-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;min-height:0;}
+.aai-msg{padding:7px 10px;border-radius:8px;font-size:.68rem;line-height:1.55;max-width:96%;white-space:pre-wrap;}
+.aai-msg.bot{background:rgba(10,132,255,.07);border-left:2px solid var(--blue);align-self:flex-start;}
+.aai-msg.user{background:rgba(191,90,242,.07);border-right:2px solid var(--purple);align-self:flex-end;}
+.aai-row{display:flex;gap:6px;margin-top:7px;flex-shrink:0;}
+.aai-input{flex:1;background:var(--bg2);border:1.5px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-family:var(--font);font-size:.8rem;outline:none;min-height:38px;transition:border-color .2s;}
+.aai-input:focus{border-color:var(--blue);}
+.aai-send{background:var(--blue);border:none;color:#fff;padding:8px 13px;border-radius:8px;cursor:pointer;font-family:var(--display);font-size:.8rem;letter-spacing:2px;flex-shrink:0;min-height:38px;min-width:52px;}
+.aai-send:active{background:#0070d0;}
+
+/* Stats bar */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+  padding:7px 10px;border-top:1px solid var(--border);flex-shrink:0;
+  padding-bottom:max(7px,var(--safe-bottom));
+}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 4px;text-align:center;}
+.stat-n{font-family:var(--display);font-size:1.3rem;color:var(--red);}
+.stat-l{font-family:var(--mono);font-size:.44rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;}
+
+/* Siren */
+.siren-ctrl{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .2s;flex-shrink:0;}
+.siren-ctrl:active{background:rgba(255,255,255,.05);}
+.siren-dome{width:20px;height:18px;border-radius:50% 50% 0 0/60% 60% 0 0;background:#111;border:1.5px solid #333;overflow:hidden;position:relative;}
+.siren-beam{position:absolute;inset:0;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0deg,transparent 110deg,rgba(255,45,32,.9) 120deg,rgba(255,100,50,.6) 155deg,transparent 165deg,transparent 280deg,rgba(50,215,255,.9) 290deg,rgba(100,220,255,.6) 325deg,transparent 335deg);animation:sirenSpin .65s linear infinite;}
+@keyframes sirenSpin{to{transform:rotate(360deg);}}
+.siren-base{width:22px;height:3px;background:#222;border:1px solid #333;border-radius:2px;}
+.siren-lbl{font-family:var(--mono);font-size:.46rem;letter-spacing:2px;animation:sirenFlash .65s infinite;}
+@keyframes sirenFlash{0%,49%{color:var(--red);}50%,100%{color:var(--cyan);}}
+.siren-ctrl.muted .siren-beam{animation-play-state:paused;opacity:.1;}
+.siren-ctrl.muted .siren-lbl{animation:none;color:var(--text3);}
+
+/* ═══════════════════ TOAST ═══════════════════ */
+.toast-stack{position:fixed;bottom:max(14px,var(--safe-bottom));right:14px;z-index:8000;display:flex;flex-direction:column;gap:6px;max-width:min(300px,calc(100vw - 28px));}
+.toast{
+  background:var(--card);border:1px solid var(--border);border-left:3.5px solid var(--red);
+  padding:10px 13px;border-radius:10px;cursor:pointer;
+  animation:toastIn .28s ease-out;font-size:.75rem;
+  box-shadow:0 6px 24px rgba(0,0,0,.6);
+}
+.toast.info{border-left-color:var(--blue);}
+.toast.ok{border-left-color:var(--green);}
+.toast.warn{border-left-color:var(--amber);}
+@keyframes toastIn{from{transform:translateX(60px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.toast-title{font-weight:600;margin-bottom:1px;}
+.toast-sub{font-size:.62rem;color:var(--text3);font-family:var(--mono);}
+
+/* Flash */
+.flash-fx{position:fixed;inset:0;z-index:9000;pointer-events:none;animation:flashFade .7s ease-out forwards;}
+@keyframes flashFade{0%{background:rgba(255,45,32,.4);}100%{background:rgba(255,45,32,0);}}
+
+/* Map dark theme */
+.leaflet-dark .leaflet-popup-content-wrapper{background:var(--card);border:1px solid var(--border2);color:var(--text);border-radius:10px;}
+.leaflet-dark .leaflet-popup-tip{background:var(--card);}
+.leaflet-tooltip{background:rgba(7,22,31,.96)!important;border:1px solid var(--border2)!important;color:var(--text)!important;font-family:var(--mono)!important;font-size:.58rem!important;border-radius:6px!important;}
+.leaflet-container{touch-action:pan-x pan-y;}
+@keyframes markerPulse{from{box-shadow:0 0 5px currentColor;}to{box-shadow:0 0 16px currentColor,0 0 26px currentColor;}}
+@keyframes markerRing{0%{transform:scale(1);opacity:.55;}100%{transform:scale(2.5);opacity:0;}}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LANDING ════════════════ -->
+<div class="screen" id="screenLanding">
+  <div class="land-wrap">
+    <div class="land-hero">
+      <div class="land-badge"><div class="pulse-dot"></div>LIVE EMERGENCY NETWORK</div>
+      <div class="land-title">CRISIS<br><span>CONNECT</span></div>
+      <div class="land-sub">BHIMAVARAM · WEST GODAVARI · AP</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">🔗 Room Code — both devices use same code</div>
+      <div class="room-row">
+        <input class="room-input mono" id="roomCodeInput" type="text" placeholder="BHIMAVARAM" maxlength="12" value="BHIMAVARAM" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"/>
+        <button class="gen-btn" onclick="genCode()">⚡ NEW</button>
+      </div>
+      <div class="status-row">
+        <div class="status-dot ok" id="rsyncDot"></div>
+        <span class="status-txt" id="rsyncTxt">Room BHIMAVARAM ready — pick your role below</span>
+      </div>
+    </div>
+
+    <div class="howto">
+      <div class="howto-title">📡 QUICK SETUP</div>
+      <div class="howto-steps">
+        <div class="hs"><div class="hs-num">1</div><div>Both devices use the <strong>same room code</strong></div></div>
+        <div class="hs"><div class="hs-num">2</div><div>Phone A → <strong>CITIZEN</strong> &nbsp;|&nbsp; Phone B → <strong>ADMIN</strong></div></div>
+        <div class="hs"><div class="hs-num">3</div><div>Citizen picks scenario, GPS auto-attaches, sends alert</div></div>
+        <div class="hs"><div class="hs-num">4</div><div>Admin gets siren + live map pin + AI dispatch advice</div></div>
+      </div>
+    </div>
+
+    <div class="role-grid">
+      <div class="role-btn citizen" onclick="startRole('user')">
+        <div class="r-icon">🙋</div>
+        <div class="r-title">CITIZEN</div>
+        <div class="r-desc">Send alerts · GPS tracking<br>AI first-aid · Quick SOS</div>
+      </div>
+      <div class="role-btn admin" onclick="startRole('admin')">
+        <div class="r-icon">🛡️</div>
+        <div class="r-title">ADMIN</div>
+        <div class="r-desc">Police · Hospital · Fire<br>Map · Dispatch · AI SOP</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-family:var(--mono);font-size:.52rem;color:var(--text3);padding-bottom:8px;">
+      BHIMAVARAM EMERGENCY NETWORK · LOCAL-FIRST · P2P SYNC
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ USER AUTH ════════════════ -->
+<div class="screen hidden" id="screenUserAuth">
+  <div class="auth-wrap" style="padding:max(16px,var(--safe-top)) 16px max(24px,var(--safe-bottom));">
+    <div class="back-btn" onclick="goTo('screenLanding')">← BACK</div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-dept-badge citizen">🙋 CITIZEN PORTAL</div>
+        <div class="auth-title">CITIZEN<br>LOGIN</div>
+        <div class="auth-sub">Your details help authorities respond faster</div>
+      </div>
+      <div class="info-box">🔒 Only your name, phone and GPS coords are shared with responders. No data leaves your device unless you send an alert.</div>
+      <div class="field-group"><label class="flabel">Full Name</label><input class="finput" id="uName" type="text" placeholder="Your full name" autocomplete="name"/></div>
+      <div class="field-group"><label class="flabel">Email Address</label><input class="finput" id="uEmail" type="email" placeholder="you@email.com" autocomplete="email"/></div>
+      <div class="field-group"><label class="flabel">Phone Number</label><input class="finput" id="uPhone" type="tel" placeholder="+91 XXXXX XXXXX" autocomplete="tel"/></div>
+      <button class="submit-btn blue" onclick="loginUser()">ENTER CITIZEN PORTAL →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ADMIN AUTH ════════════════ -->
+<div class="screen hidden" id="screenAdminAuth">
+  <div class="auth-wrap" style="padding:max(16px,var(--safe-top)) 16px max(24px,var(--safe-bottom));">
+    <div class="back-btn" onclick="goTo('screenLanding')">← BACK</div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-dept-badge admin">🛡️ ADMIN PORTAL</div>
+        <div class="auth-title">ADMIN<br>LOGIN</div>
+        <div class="auth-sub">Select your department and enter credentials</div>
+      </div>
+      <div class="field-group">
+        <label class="flabel">Department</label>
+        <div class="dept-grid">
+          <div class="dept-btn" onclick="pickDept('police',this)"><div class="dept-icon">👮</div><div class="dept-name">POLICE</div></div>
+          <div class="dept-btn" onclick="pickDept('hospital',this)"><div class="dept-icon">🏥</div><div class="dept-name">HOSPITAL</div></div>
+          <div class="dept-btn" onclick="pickDept('fire',this)"><div class="dept-icon">🚒</div><div class="dept-name">FIRE STN</div></div>
+          <div class="dept-btn" onclick="pickDept('flood',this)"><div class="dept-icon">⛵</div><div class="dept-name">PORT/FLOOD</div></div>
+        </div>
+      </div>
+      <div class="field-group"><label class="flabel">Your Name</label><input class="finput" id="aName" type="text" placeholder="Full name" autocomplete="name"/></div>
+      <div class="field-group"><label class="flabel">Official Email</label><input class="finput" id="aEmail" type="email" placeholder="official@gov.in" autocomplete="email"/></div>
+      <div class="field-group"><label class="flabel">Badge / Officer ID</label><input class="finput" id="aBadge" type="text" placeholder="AP-POL-12345"/></div>
+      <div class="field-group"><label class="flabel">Station / Dept Name</label><input class="finput" id="aDept" type="text" placeholder="Bhimavaram Town Police Station"/></div>
+      <button class="submit-btn red" onclick="loginAdmin()">ACCESS ADMIN PANEL →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ USER DASHBOARD ════════════════ -->
+<div class="screen hidden" id="screenUser">
+  <div class="user-layout">
+    <header class="topbar">
+      <div class="tb-logo"><div class="tb-sigil"></div><div class="tb-name">CRISIS<span>CONNECT</span></div></div>
+      <div class="tb-center">
+        <div class="tb-badge blue" id="uNameBadge" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div class="net-pill local" id="uNetPill"><div class="ndot local" id="uNdot"></div><span id="uNetTxt">LOCAL</span></div>
+      </div>
+      <button class="tb-btn" onclick="logout()">⏻</button>
+    </header>
+
+    <div class="user-scroll">
+
+      <!-- Location banner (shown when no GPS) -->
+      <div class="loc-banner" id="locBanner" onclick="grabLocation()" style="display:none;">
+        <div class="loc-banner-icon">📍</div>
+        <div class="loc-banner-text">
+          <div class="loc-banner-title">Enable Location</div>
+          <div class="loc-banner-sub">GPS required to send alerts with coordinates</div>
+        </div>
+        <div class="loc-banner-action">TAP TO ENABLE</div>
+      </div>
+
+      <!-- Quick SOS -->
+      <div class="quick-sos" onclick="openQuickSOS()">
+        <div class="quick-sos-icon">🆘</div>
+        <div class="quick-sos-text">
+          <div class="quick-sos-title">QUICK SOS</div>
+          <div class="quick-sos-sub">Tap for one-tap emergency · Auto-detects situation</div>
+        </div>
+        <div class="quick-sos-arrow">›</div>
+      </div>
+
+      <!-- Alert buttons -->
+      <div class="panel">
+        <div class="panel-title">🚨 Send Emergency Alert</div>
+        <div class="sos-grid">
+          <div class="sos-btn police" onclick="openModal('police')"><span class="sos-icon">👮</span><div class="sos-name">POLICE</div><div class="sos-num">CALL 100</div></div>
+          <div class="sos-btn hospital" onclick="openModal('hospital')"><span class="sos-icon">🏥</span><div class="sos-name">MEDICAL</div><div class="sos-num">CALL 108</div></div>
+          <div class="sos-btn fire" onclick="openModal('fire')"><span class="sos-icon">🚒</span><div class="sos-name">FIRE</div><div class="sos-num">CALL 101</div></div>
+          <div class="sos-btn flood" onclick="openModal('flood')"><span class="sos-icon">⛵</span><div class="sos-name">FLOOD</div><div class="sos-num">CALL 1070</div></div>
+        </div>
+      </div>
+
+      <!-- Location panel -->
+      <div class="panel">
+        <div class="panel-title">📍 Live Location</div>
+        <div id="locChip" class="loc-status-chip warn"><span>⏳</span><span id="locChipTxt">Not captured yet</span></div>
+        <div class="loc-coords-box" id="locCoordsBox">
+          <div class="loc-coords-main mono" id="locCoords">— tap button below —</div>
+          <div class="loc-coords-addr mono" id="locAddr">Bhimavaram area will show here</div>
+          <div class="loc-acc" id="locAcc"></div>
+        </div>
+        <div class="loc-quality-bar"><div class="loc-quality-fill" id="locQualityFill" style="width:0%;background:var(--red);"></div></div>
+        <div class="loc-btns" style="margin-top:8px;">
+          <button class="loc-action-btn primary" onclick="grabLocation()" id="locBtn">📡 GET GPS</button>
+          <button class="loc-action-btn" onclick="grabLocationFallback()" id="locFbBtn">📌 USE APPROX</button>
+        </div>
+        <div id="userMiniMap"></div>
+      </div>
+
+      <!-- Sent log -->
+      <div class="panel">
+        <div class="panel-title">📋 My Sent Alerts</div>
+        <div class="log-scroll" id="userLog">
+          <div id="logEmpty" style="color:var(--text3);font-size:.64rem;text-align:center;padding:20px;font-family:var(--mono);">No alerts sent yet</div>
+        </div>
+      </div>
+
+      <!-- AI Assistant -->
+      <div class="panel">
+        <div class="panel-title">🤖 AI Assistant — ask anything</div>
+        <div class="ai-panel-wrap">
+          <div class="ai-quick-row">
+            <button class="ai-chip" onclick="aiQ('What do I do in a fire emergency? Step by step.')">🔥 Fire</button>
+            <button class="ai-chip" onclick="aiQ('Someone is having a heart attack. What do I do right now?')">❤️ Heart attack</button>
+            <button class="ai-chip" onclick="aiQ('There is flooding near Bhimavaram. How do I stay safe?')">🌊 Flood</button>
+            <button class="ai-chip" onclick="aiQ('I witnessed a crime. What steps should I take immediately?')">👮 Crime</button>
+            <button class="ai-chip" onclick="aiQ('What are all the important emergency contact numbers in Bhimavaram?')">📞 Numbers</button>
+            <button class="ai-chip" onclick="aiQ('How to perform CPR on an adult? Give me step by step.')">🫀 CPR</button>
+            <button class="ai-chip" onclick="aiQ('Which hospitals are near Bhimavaram and what are their specialties?')">🏥 Hospitals</button>
+            <button class="ai-chip" onclick="aiQ('How to stop severe bleeding from a wound?')">🩸 Bleeding</button>
+            <button class="ai-chip" onclick="aiQ('Someone is choking. How do I help them?')">🫁 Choking</button>
+            <button class="ai-chip" onclick="aiQ('What to do if there is a gas leak at home?')">💨 Gas leak</button>
+          </div>
+          <div class="ai-msgs" id="aiMessages">
+            <div class="ai-msg bot">👋 Hi! I'm your Crisis Connect AI for Bhimavaram.
+
+I can help with:
+🚨 Emergency procedures · step-by-step
+🩺 First aid — CPR, bleeding, burns, choking
+📞 All Bhimavaram emergency numbers
+🏥 Hospitals &amp; clinics nearby
+🌊 Cyclone &amp; flood safety guidance
+📋 FIR filing, Aadhaar, govt schemes
+
+Tap a chip above or type your question!</div>
+          </div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="aiInput" type="text" placeholder="Ask me anything…" onkeydown="if(event.key==='Enter')sendAiMsg()"/>
+            <button class="ai-send" id="aiSendBtn" onclick="sendAiMsg()">ASK</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /user-scroll -->
+  </div>
+</div>
+
+<!-- ════════════════ ADMIN DASHBOARD ════════════════ -->
+<div class="screen hidden" id="screenAdmin">
+  <div class="admin-layout">
+    <header class="topbar">
+      <div class="tb-logo"><div class="tb-sigil"></div><div class="tb-name">CRISIS<span>CONNECT</span></div></div>
+      <div class="siren-ctrl muted" id="sirenCtrl" onclick="toggleSiren()" title="Toggle Siren">
+        <div class="siren-dome"><div class="siren-beam"></div></div>
+        <div class="siren-base"></div>
+        <div class="siren-lbl" id="sirenLbl">MUTED</div>
+      </div>
+      <div id="adminDeptTag" style="flex-shrink:0;"></div>
+      <div class="net-pill local" id="aNetPill"><div class="ndot local" id="aNdot"></div><span id="aNetTxt">LOCAL</span></div>
+      <div style="font-family:var(--mono);font-size:.52rem;color:var(--text3);flex-shrink:0;"><span id="adminCount">0</span> 🚨</div>
+      <button class="tb-btn" onclick="logout()">⏻</button>
+    </header>
+
+    <!-- Mobile tabs -->
+    <div class="admin-tabs admin-mob-only">
+      <button class="admin-tab active" onclick="showAdminTab('tab-inbox',this)">ALERTS <span id="tabBadge" style="background:var(--red);color:#fff;border-radius:10px;padding:0 5px;font-size:.5rem;margin-left:2px;">0</span></button>
+      <button class="admin-tab" onclick="showAdminTab('tab-map',this)">MAP</button>
+      <button class="admin-tab" onclick="showAdminTab('tab-detail',this)">DETAIL</button>
+      <button class="admin-tab" onclick="showAdminTab('tab-ai',this)">AI</button>
+    </div>
+
+    <!-- Mobile panes -->
+    <div class="admin-mob-only" style="flex:1;overflow:hidden;min-height:0;">
+      <div class="admin-pane active" id="tab-inbox" style="overflow:hidden;">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+          <span class="inbox-hdr-title">🚨 INCOMING ALERTS</span>
+          <span class="inbox-count-badge" id="inboxBadge">0</span>
+        </div>
+        <div class="inbox-list" id="adminInbox">
+          <div id="inboxEmpty" style="color:var(--text3);font-size:.6rem;text-align:center;padding:28px 12px;font-family:var(--mono);line-height:2.2;">Listening for alerts…<br><span style="font-size:.52rem;">Room: <strong style="color:var(--cyan);">BHIMAVARAM</strong></span></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-n" id="sNew">0</div><div class="stat-l">NEW</div></div>
+          <div class="stat-box"><div class="stat-n" id="sDis" style="color:var(--blue);">0</div><div class="stat-l">DISP.</div></div>
+          <div class="stat-box"><div class="stat-n" id="sRes" style="color:var(--green);">0</div><div class="stat-l">DONE</div></div>
+          <div class="stat-box"><div class="stat-n" id="sTot" style="color:var(--text3);">0</div><div class="stat-l">TOTAL</div></div>
+        </div>
+      </div>
+
+      <div class="admin-pane" id="tab-map" style="position:relative;overflow:hidden;">
+        <div id="adminMapMobile" style="width:100%;height:100%;position:absolute;inset:0;"></div>
+        <div class="map-overlay"></div>
+        <div class="map-hud" id="mapHudMob">📍 0 INCIDENTS</div>
+      </div>
+
+      <div class="admin-pane" id="tab-detail" style="overflow-y:auto;padding:12px;padding-bottom:max(16px,var(--safe-bottom));">
+        <div class="panel-title">🔍 Alert Detail</div>
+        <div class="detail-empty" id="detEmptyMob">← Select an alert from Alerts tab</div>
+        <div id="detContentMob" style="display:none;"></div>
+      </div>
+
+      <div class="admin-pane" id="tab-ai" style="overflow:hidden;display:flex;flex-direction:column;">
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:10px;" id="adminAiMsgsMob">
+          <div class="aai-msg bot">Ready. I auto-suggest when alerts arrive.
+
+Ask me:
+• Dispatch &amp; response protocols
+• SOPs for each emergency type
+• Local resources &amp; hospital contacts
+• Anything!</div>
+        </div>
+        <div style="padding:9px 12px;border-top:1px solid var(--border);display:flex;gap:6px;flex-shrink:0;padding-bottom:max(9px,var(--safe-bottom));">
+          <input class="aai-input" id="adminAiInputMob" type="text" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendAdminAiMob()"/>
+          <button class="aai-send" onclick="sendAdminAiMob()">ASK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop 3-col -->
+    <div class="admin-desk" style="flex:1;overflow:hidden;display:none;">
+      <div class="inbox-col">
+        <div class="inbox-hdr"><div class="inbox-hdr-title">🚨 INCOMING ALERTS</div><span class="inbox-count-badge" id="inboxBadgeDesk">0</span></div>
+        <div class="inbox-list" id="adminInboxDesk">
+          <div style="color:var(--text3);font-size:.6rem;text-align:center;padding:24px 10px;font-family:var(--mono);line-height:2.2;">Listening for alerts…<br><span style="font-size:.52rem;">Room: <strong style="color:var(--cyan);">BHIMAVARAM</strong></span></div>
+        </div>
+      </div>
+      <div class="map-col">
+        <div id="adminMap"></div>
+        <div class="map-overlay"></div>
+        <div class="map-hud" id="mapHudDesk">📍 0 ACTIVE INCIDENTS</div>
+      </div>
+      <div class="detail-col">
+        <div class="detail-body">
+          <div class="panel-title">🔍 Alert Detail</div>
+          <div class="detail-empty" id="detEmptyDesk">← Select an alert</div>
+          <div id="detContentDesk" style="display:none;"></div>
+        </div>
+        <div class="admin-ai-panel">
+          <div class="aai-title">🤖 AI Dispatch Assistant</div>
+          <div class="aai-msgs" id="adminAiMsgsDesk">
+            <div class="aai-msg bot">Ready. Ask dispatch protocols, SOPs, or anything.</div>
+          </div>
+          <div class="aai-row">
+            <input class="aai-input" id="adminAiInputDesk" type="text" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendAdminAiDesk()"/>
+            <button class="aai-send" onclick="sendAdminAiDesk()">ASK</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-n" id="sNewD">0</div><div class="stat-l">NEW</div></div>
+          <div class="stat-box"><div class="stat-n" id="sDisD" style="color:var(--blue);">0</div><div class="stat-l">DISP.</div></div>
+          <div class="stat-box"><div class="stat-n" id="sResD" style="color:var(--green);">0</div><div class="stat-l">DONE</div></div>
+          <div class="stat-box"><div class="stat-n" id="sTotD" style="color:var(--text3);">0</div><div class="stat-l">TOTAL</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════ ALERT MODAL ════════════════ -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-type-tag" id="modalTypeTag" style="background:var(--red-dim);border:1px solid rgba(255,45,32,.3);color:var(--red);">🚨 EMERGENCY</div>
+    <div class="modal-title" id="modalTitle">SEND ALERT</div>
+    <div class="modal-sub" id="modalSub">Your location and details will be shared with responders</div>
+
+    <!-- Scenario selector -->
+    <div class="scenario-label">Select what's happening</div>
+    <div class="scenario-grid" id="scenarioGrid"></div>
+
+    <label class="flabel">Describe the situation</label>
+    <textarea class="finput" id="alertMsg" rows="2" placeholder="Give extra details — what you see, how many people, any dangers…" style="margin-bottom:12px;"></textarea>
+
+    <!-- Location preview -->
+    <label class="flabel">Your Location</label>
+    <div class="loc-preview" id="modalLocPreview">
+      <div class="loc-preview-dot" id="modalLocDot" style="background:var(--amber);"></div>
+      <div>
+        <div class="loc-preview-coords" id="modalLocCoords">Acquiring…</div>
+        <div class="loc-preview-sub" id="modalLocSub">Bhimavaram, West Godavari</div>
+        <div class="loc-preview-acc" id="modalLocAcc"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="modal-send" id="modalSendBtn" onclick="sendAlert()" style="background:var(--red);color:#fff;">🚨 SEND NOW</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick SOS Modal -->
+<div class="modal-overlay" id="quickSOSModal">
+  <div class="modal-sheet">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-type-tag" style="background:var(--red-dim);border:1px solid rgba(255,45,32,.3);color:var(--red);">🆘 QUICK SOS</div>
+    <div class="modal-title">QUICK SOS</div>
+    <div class="modal-sub">Select the emergency type — alert sent instantly with your GPS</div>
+    <div id="quickSOSGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;"></div>
+    <button class="modal-cancel" onclick="closeQuickSOS()">CANCEL</button>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   CONFIG & SCENARIOS
+══════════════════════════════════════ */
+const DEPTS = {
+  police:   {color:'#bf5af2',rgb:'191,90,242', icon:'👮', label:'POLICE',   num:'100',  call:'100'},
+  hospital: {color:'#34c759',rgb:'52,199,89',  icon:'🏥', label:'MEDICAL',  num:'108',  call:'108'},
+  fire:     {color:'#ff2d20',rgb:'255,45,32',  icon:'🚒', label:'FIRE STN', num:'101',  call:'101'},
+  flood:    {color:'#32d7ff',rgb:'50,215,255', icon:'⛵', label:'PORT',     num:'1070', call:'1070'},
+};
+
+const SCENARIOS = {
+  police: [
+    {id:'crime',icon:'🔪',text:'Crime in progress'},
+    {id:'accident',icon:'🚗',text:'Road accident'},
+    {id:'missing',icon:'🔍',text:'Missing person'},
+    {id:'assault',icon:'⚠️',text:'Assault / threat'},
+    {id:'theft',icon:'💼',text:'Theft / robbery'},
+    {id:'other_p',icon:'📋',text:'Other — Police'},
+  ],
+  hospital: [
+    {id:'cardiac',icon:'❤️',text:'Heart attack / chest pain'},
+    {id:'breathing',icon:'🫁',text:'Breathing difficulty'},
+    {id:'injury',icon:'🩸',text:'Severe injury / bleeding'},
+    {id:'unconscious',icon:'😵',text:'Unconscious person'},
+    {id:'snake',icon:'🐍',text:'Snake bite'},
+    {id:'other_h',icon:'🏥',text:'Other — Medical'},
+  ],
+  fire: [
+    {id:'house_fire',icon:'🏠',text:'House / building fire'},
+    {id:'vehicle_fire',icon:'🚗',text:'Vehicle fire'},
+    {id:'gas_leak',icon:'💨',text:'Gas / LPG leak'},
+    {id:'forest_fire',icon:'🌳',text:'Forest / field fire'},
+    {id:'explosion',icon:'💥',text:'Explosion'},
+    {id:'other_f',icon:'🔥',text:'Other — Fire'},
+  ],
+  flood: [
+    {id:'flooding',icon:'🌊',text:'Flooding / waterlogging'},
+    {id:'river',icon:'🏞️',text:'River overflow'},
+    {id:'boat',icon:'⛵',text:'Boat / sea emergency'},
+    {id:'cyclone',icon:'🌀',text:'Cyclone warning'},
+    {id:'rescue',icon:'🆘',text:'Need rescue'},
+    {id:'other_fl',icon:'💧',text:'Other — Flood'},
+  ],
+};
+
+const SCENARIO_TIPS = {
+  cardiac:'Chest pain, left arm numbness, sweating. Keep patient calm and seated. Do not let them walk.',
+  breathing:'Patient cannot breathe properly. Loosen tight clothing. Do not give food or water.',
+  injury:'Severe bleeding. Apply direct pressure with clean cloth. Elevate if possible.',
+  unconscious:'Patient unresponsive. Check pulse. Start CPR if needed. Do not move if spine injury suspected.',
+  snake:'Do not cut or suck wound. Immobilize limb. Keep below heart level. Move to hospital immediately.',
+  cardiac_cpr:'Start CPR — 30 chest compressions, 2 rescue breaths. Keep going until help arrives.',
+  house_fire:'Evacuate immediately. Do not use lift. Stay low. Close doors to slow spread.',
+  gas_leak:'Turn off gas. Do not switch lights. Open windows. Evacuate. No open flames.',
+  flooding:'Move to high ground. Do not walk in moving water. Switch off electricity at mains.',
+};
+
+const LKEY = 'cc_v5_alerts';
+let curUser = null, curAdmin = null, selDeptType = null;
+let userLoc = null, locAccuracy = null, locTimestamp = null;
+let locWatchId = null, locRetryCount = 0;
+let curAlertType = null, selScenario = null, selAlertId = null;
+let userMapL = null, adminMapL = null, adminMapMobileL = null, adminPins = {};
+let sirenMuted = true, sirenCtx = null, sirenOsc = null, sirenGain = null, sirenActive = false;
+let lastSeenCount = 0;
+let roomCode = 'BHIMAVARAM', myRole = '', peer = null, peerConns = [], connected = false;
+let isMobile = () => window.innerWidth < 768;
+
+/* ══ STORAGE ══ */
+function readAlerts(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]');}catch(e){return[];}}
+function writeAlerts(a){try{localStorage.setItem(LKEY,JSON.stringify(a));}catch(e){}}
+function pushAlert(r){const a=readAlerts();a.push(r);writeAlerts(a);}
+function updateAlert(id,ch){const a=readAlerts();const i=a.findIndex(x=>x.id===id);if(i>=0){Object.assign(a[i],ch);writeAlerts(a);}}
+window.addEventListener('storage',e=>{if(e.key===LKEY&&curAdmin)refreshInbox();});
+setInterval(()=>{if(curAdmin)refreshInbox();},700);
+let bc;try{bc=new BroadcastChannel('cc_v5');bc.onmessage=()=>{if(curAdmin)refreshInbox();};}catch(e){bc={postMessage:()=>{}};}
+
+/* ══ PEER ══ */
+function initPeer(room,role,dept){
+  roomCode=room;myRole=role;
+  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+  peerConns=[];
+  const baseId='cc5-'+room.toLowerCase()+'-'+role+(dept?'-'+dept:'');
+  const myId=role==='admin'?baseId:baseId+'-'+Math.random().toString(36).slice(2,7);
+  function makePeer(id){
+    try{
+      peer=new Peer(id,{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+      peer.on('open',()=>{setNetUI('conn');if(role==='citizen')setTimeout(()=>connectToAdmins(room),500);else setNetUI('local');});
+      peer.on('connection',conn=>setupConn(conn));
+      peer.on('error',err=>{if(err.type==='unavailable-id'){setTimeout(()=>makePeer(id+'-'+Math.random().toString(36).slice(2,5)),800);}else{setNetUI('local');setTimeout(()=>{try{if(peer)peer.reconnect();}catch(e){}},4000);}});
+      peer.on('disconnected',()=>{setNetUI('local');setTimeout(()=>{try{if(peer)peer.reconnect();}catch(e){}},3000);});
+    }catch(e){setNetUI('local');}
+  }
+  makePeer(myId);
+}
+function connectToAdmins(room){
+  ['police','hospital','fire','flood'].forEach(dept=>{
+    if(!peer||!peer.open)return;
+    try{const c=peer.connect('cc5-'+room.toLowerCase()+'-admin-'+dept,{reliable:true,serialization:'json'});c.on('open',()=>setupConn(c));c.on('error',()=>{});}catch(e){}
+  });
+  setTimeout(()=>{if(!connected&&peer&&peer.open)connectToAdmins(room);},9000);
+}
+function setupConn(conn){
+  peerConns.push(conn);setNetUI('live');connected=true;
+  conn.on('data',handlePeerMsg);
+  conn.on('close',()=>{peerConns=peerConns.filter(c=>c!==conn);if(!peerConns.length){connected=false;setNetUI('local');}if(myRole==='citizen')setTimeout(()=>connectToAdmins(roomCode),4000);});
+  conn.on('error',()=>{peerConns=peerConns.filter(c=>c!==conn);if(!peerConns.length){connected=false;setNetUI('local');}});
+}
+function handlePeerMsg(data){
+  if(!data?.type)return;
+  if(data.type==='NEW_ALERT'){const a=readAlerts();if(!a.find(x=>x.id===data.alert.id)){a.push(data.alert);writeAlerts(a);bc.postMessage({t:'r'});}if(curAdmin)refreshInbox();}
+  if(data.type==='UPDATE_ALERT'){updateAlert(data.id,data.ch);if(curAdmin)refreshInbox();}
+}
+function broadcast(msg){peerConns.forEach(c=>{if(c?.open)try{c.send(msg);}catch(e){connected=false;setNetUI('local');}});}
+function setNetUI(state){
+  const map={'live':['net-pill live','ndot live','LIVE ✓'],'local':['net-pill local','ndot local','LOCAL'],'conn':['net-pill conn','ndot conn','…']};
+  const [pc,dc,tc]=map[state]||map['local'];
+  ['u','a'].forEach(p=>{
+    const pill=document.getElementById(p+'NetPill'),dot=document.getElementById(p+'Ndot'),txt=document.getElementById(p+'NetTxt');
+    if(pill)pill.className=pc;if(dot)dot.className=dc;if(txt)txt.textContent=tc;
+  });
+}
+setInterval(()=>{if(connected)broadcast({type:'PING'});},15000);
+
+/* ══ NAV ══ */
+function genCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='';for(let i=0;i<6;i++)code+=c[Math.floor(Math.random()*c.length)];
+  document.getElementById('roomCodeInput').value=code;
+  document.getElementById('rsyncTxt').textContent='New code generated — share with other device!';
+}
+function getCode(){return document.getElementById('roomCodeInput').value.trim().toUpperCase()||'BHIMAVARAM';}
+function startRole(role){roomCode=getCode();myRole=role;goTo(role==='user'?'screenUserAuth':'screenAdminAuth');}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById(id).scrollTop=0;
+  setTimeout(()=>invalidateMaps(),450);
+}
+function invalidateMaps(){
+  if(adminMapL)adminMapL.invalidateSize();
+  if(adminMapMobileL)adminMapMobileL.invalidateSize();
+  if(userMapL)userMapL.invalidateSize();
+}
+function logout(){
+  curUser=null;curAdmin=null;sirenKill();
+  stopLocWatch();
+  if(peer)try{peer.destroy();}catch(e){}
+  peer=null;peerConns=[];connected=false;
+  goTo('screenLanding');
+  toast('👋 Logged out','','info');
+}
+
+/* ══ AUTH ══ */
+function loginUser(){
+  const name=document.getElementById('uName').value.trim();
+  const email=document.getElementById('uEmail').value.trim();
+  const phone=document.getElementById('uPhone').value.trim();
+  if(!name){toast('⚠️ Name required');return;}
+  if(!email||!email.includes('@')){toast('⚠️ Invalid email');return;}
+  curUser={name,email,phone};
+  document.getElementById('uNameBadge').textContent=name;
+  goTo('screenUser');
+  toast('✅ Welcome, '+name,'GPS will start automatically','ok');
+  initPeer(roomCode,'citizen',null);
+  setTimeout(()=>startLocWatch(),800);
+  // show location banner briefly
+  const banner=document.getElementById('locBanner');
+  banner.style.display='flex';
+  setTimeout(()=>{banner.style.display='none';},4000);
+}
+function pickDept(t,el){
+  document.querySelectorAll('.dept-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');selDeptType=t;
+}
+function loginAdmin(){
+  const name=document.getElementById('aName').value.trim();
+  const email=document.getElementById('aEmail').value.trim();
+  const badge=document.getElementById('aBadge').value.trim();
+  const dept=document.getElementById('aDept').value.trim();
+  if(!selDeptType){toast('⚠️ Select department');return;}
+  if(!name){toast('⚠️ Name required');return;}
+  if(!email||!email.includes('@')){toast('⚠️ Invalid email');return;}
+  if(!badge){toast('⚠️ Badge/ID required');return;}
+  if(!dept){toast('⚠️ Station name required');return;}
+  curAdmin={name,email,type:selDeptType,badge,dept};
+  const d=DEPTS[selDeptType];
+  const tag=document.getElementById('adminDeptTag');
+  tag.style.cssText=`display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;border:1px solid ${d.color}44;color:${d.color};background:${d.color}14;font-family:var(--mono);font-size:.52rem;flex-shrink:0;`;
+  tag.textContent=d.icon+' '+d.label;
+  lastSeenCount=readAlerts().filter(x=>x.type===selDeptType).length;
+  goTo('screenAdmin');
+  toast('🔐 '+d.label+' Panel Active','Welcome '+name+' · Room: '+roomCode,'ok');
+  setTimeout(initAdminMaps,300);
+  initPeer(roomCode,'admin',selDeptType);
+  addAaiMsg('✅ '+d.label+' panel active · Room: '+roomCode+'\n\nMonitoring for citizen alerts. Ask me anything about dispatch protocols or first response!','bot','adminAiMsgsMob');
+  addAaiMsg('✅ '+d.label+' panel active. Monitoring alerts.','bot','adminAiMsgsDesk');
+}
+
+/* ══ LOCATION ══ */
+function startLocWatch(){
+  if(!navigator.geolocation){setLocUI('error','GPS not available');grabLocationFallback();return;}
+  setLocUI('loading','Acquiring GPS signal…');
+  // First: try high accuracy
+  navigator.geolocation.getCurrentPosition(pos=>handleLocSuccess(pos,true),
+    err=>handleLocError(err),
+    {enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  // Also start watching for continuous updates
+  if(locWatchId)navigator.geolocation.clearWatch(locWatchId);
+  locWatchId=navigator.geolocation.watchPosition(pos=>handleLocSuccess(pos,false),
+    err=>handleLocError(err),
+    {enableHighAccuracy:true,timeout:8000,maximumAge:5000});
+}
+function stopLocWatch(){if(locWatchId){navigator.geolocation.clearWatch(locWatchId);locWatchId=null;}}
+function handleLocSuccess(pos,isFirst){
+  userLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  locAccuracy=Math.round(pos.coords.accuracy);
+  locTimestamp=Date.now();
+  locRetryCount=0;
+  updateLocUI();
+  if(isFirst){toast('📍 GPS locked','Accuracy: ±'+locAccuracy+'m','ok');}
+  buildUserMap();
+  updateModalLocPreview();
+}
+function handleLocError(err){
+  locRetryCount++;
+  if(locRetryCount<=2){
+    // Retry with low accuracy
+    navigator.geolocation.getCurrentPosition(pos=>handleLocSuccess(pos,true),
+      ()=>handleLocError({message:'Failed'}),
+      {enableHighAccuracy:false,timeout:8000,maximumAge:30000});
+    setLocUI('loading','Retrying (low accuracy)…');
+  }else{
+    setLocUI('error','GPS failed — using approximate');
+    grabLocationFallback();
+  }
+}
+function grabLocation(){locRetryCount=0;startLocWatch();}
+function grabLocationFallback(){
+  userLoc={lat:16.5449+(Math.random()-.5)*.01,lng:81.5212+(Math.random()-.5)*.01};
+  locAccuracy=500;locTimestamp=Date.now();
+  updateLocUI();buildUserMap();updateModalLocPreview();
+  toast('📌 Approximate location set','±500m accuracy — share exact location verbally if possible','warn');
+}
+function setLocUI(state,msg){
+  const chip=document.getElementById('locChip'),txt=document.getElementById('locChipTxt');
+  if(state==='loading'){chip.className='loc-status-chip warn';txt.textContent=msg||'Acquiring…';}
+  else if(state==='ok'){chip.className='loc-status-chip ok';txt.textContent=msg||'GPS locked';}
+  else{chip.className='loc-status-chip err';txt.textContent=msg||'GPS error';}
+}
+function updateLocUI(){
+  if(!userLoc)return;
+  const acc=locAccuracy||500;
+  // Quality: <25m=excellent, <100m=good, <500m=ok, else poor
+  const quality=acc<25?100:acc<100?75:acc<500?45:20;
+  const qColor=acc<25?'var(--green)':acc<100?'var(--green)':acc<500?'var(--amber)':'var(--red)';
+  const qLabel=acc<25?'Excellent':acc<100?'Good':acc<500?'Fair':'Poor';
+  setLocUI('ok','GPS locked · ±'+acc+'m ('+qLabel+')');
+  document.getElementById('locCoords').textContent=userLoc.lat.toFixed(5)+'°N   '+userLoc.lng.toFixed(5)+'°E';
+  document.getElementById('locAddr').textContent='Bhimavaram, West Godavari, AP';
+  const accEl=document.getElementById('locAcc');
+  accEl.textContent='Accuracy: ±'+acc+' metres';
+  accEl.className='loc-acc '+(acc<100?'good':acc<500?'ok':'bad');
+  const fill=document.getElementById('locQualityFill');
+  fill.style.width=quality+'%';fill.style.background=qColor;
+  // update modal too
+  updateModalLocPreview();
+}
+function updateModalLocPreview(){
+  if(!userLoc)return;
+  const acc=locAccuracy||500;
+  const dot=document.getElementById('modalLocDot');
+  const coords=document.getElementById('modalLocCoords');
+  const sub=document.getElementById('modalLocSub');
+  const accEl=document.getElementById('modalLocAcc');
+  if(dot)dot.style.background=acc<100?'var(--green)':acc<500?'var(--amber)':'var(--red)';
+  if(coords)coords.textContent=userLoc.lat.toFixed(5)+'°N  '+userLoc.lng.toFixed(5)+'°E';
+  if(sub)sub.textContent='Bhimavaram, West Godavari';
+  if(accEl){accEl.textContent='±'+acc+'m accuracy';accEl.style.color=acc<100?'var(--green)':acc<500?'var(--amber)':'var(--red)';}
+}
+
+/* ══ MAP ══ */
+function buildUserMap(){
+  if(!userLoc)return;
+  const wrap=document.getElementById('userMiniMap');
+  if(userMapL){
+    userMapL.setView([userLoc.lat,userLoc.lng],15);
+    setTimeout(()=>userMapL.invalidateSize(),100);
+    return;
+  }
+  wrap.innerHTML='';
+  const d=document.createElement('div');d.style.cssText='width:100%;height:100%;min-height:148px;';
+  wrap.appendChild(d);
+  userMapL=L.map(d,{center:[userLoc.lat,userLoc.lng],zoom:15,zoomControl:false,attributionControl:false,dragging:true,tap:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(userMapL);
+  d.style.filter='invert(1) hue-rotate(180deg) brightness(.68) saturate(.5)';
+  const ic=L.divIcon({className:'',html:`<div style="width:13px;height:13px;border-radius:50%;background:var(--green,#34c759);border:2px solid #fff;box-shadow:0 0 12px #34c759;animation:markerPulse 1.2s ease-in-out infinite alternate;"></div>`,iconSize:[13,13],iconAnchor:[6,6]});
+  L.marker([userLoc.lat,userLoc.lng],{icon:ic}).addTo(userMapL).bindPopup('📍 Your Location');
+  // accuracy circle
+  if(locAccuracy)L.circle([userLoc.lat,userLoc.lng],{radius:locAccuracy,color:'#34c759',fillColor:'#34c759',fillOpacity:0.08,weight:1}).addTo(userMapL);
+  setTimeout(()=>userMapL.invalidateSize(),200);
+}
+const ADMIN_MARKERS=[
+  {name:'Bhimavaram Police Station',lat:16.5465,lng:81.5220,c:'#bf5af2'},
+  {name:'Govt General Hospital',lat:16.5440,lng:81.5270,c:'#34c759'},
+  {name:'Fire Station',lat:16.5480,lng:81.5310,c:'#ff2d20'},
+  {name:'Sea Port Office',lat:16.5390,lng:81.5250,c:'#32d7ff'},
+];
+function buildAdminMapInstance(el){
+  const m=L.map(el,{center:[16.5449,81.5212],zoom:13,zoomControl:true,attributionControl:false,tap:true,dragging:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
+  el.style.filter='invert(1) hue-rotate(180deg) brightness(.68) saturate(.5)';
+  ADMIN_MARKERS.forEach(f=>{
+    const ic=L.divIcon({className:'',html:`<div style="width:8px;height:8px;background:${f.c};border:1.5px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 6px ${f.c};"></div>`,iconSize:[8,8],iconAnchor:[4,4]});
+    L.marker([f.lat,f.lng],{icon:ic}).addTo(m).bindTooltip(f.name);
+  });
+  setTimeout(()=>m.invalidateSize(),400);setTimeout(()=>m.invalidateSize(),900);
+  return m;
+}
+function initAdminMaps(){
+  if(!adminMapMobileL){const el=document.getElementById('adminMapMobile');if(el){adminMapMobileL=buildAdminMapInstance(el);}}
+  if(!adminMapL){const el=document.getElementById('adminMap');if(el){adminMapL=buildAdminMapInstance(el);}}
+}
+
+/* ══ MODAL ══ */
+function openModal(type){
+  curAlertType=type;selScenario=null;
+  const d=DEPTS[type];
+  document.getElementById('modalTypeTag').textContent=d.icon+' '+d.label+' ALERT';
+  document.getElementById('modalTypeTag').style.cssText=`display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-family:var(--mono);font-size:.57rem;margin-bottom:10px;background:${d.color}18;border:1px solid ${d.color}44;color:${d.color};`;
+  document.getElementById('modalTitle').textContent=d.label+' EMERGENCY';
+  document.getElementById('modalTitle').style.color=d.color;
+  document.getElementById('modalSub').textContent='Sent to '+d.label+' responders · Emergency: '+d.num;
+  document.getElementById('modalSendBtn').style.background=d.color;
+  document.getElementById('alertMsg').value='';
+  // build scenarios
+  const grid=document.getElementById('scenarioGrid');
+  grid.innerHTML=SCENARIOS[type].map(s=>`
+    <div class="sc-btn" id="sc_${s.id}" onclick="pickScenario('${s.id}',this,'${d.color}')"
+      style="--sc-c:${d.color};--sc-rgb:${d.rgb};">
+      <div class="sc-icon">${s.icon}</div>
+      <div class="sc-text">${s.text}</div>
+    </div>`).join('');
+  updateModalLocPreview();
+  document.getElementById('alertModal').classList.add('open');
+  setTimeout(()=>document.getElementById('alertMsg').focus(),400);
+}
+function pickScenario(id,el,color){
+  selScenario=id;
+  document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  // auto-fill tip into textarea if empty
+  const ta=document.getElementById('alertMsg');
+  const tip=SCENARIO_TIPS[id];
+  if(tip&&!ta.value)ta.placeholder='e.g. '+tip;
+}
+function closeModal(){document.getElementById('alertModal').classList.remove('open');}
+
+/* Quick SOS */
+function openQuickSOS(){
+  const grid=document.getElementById('quickSOSGrid');
+  grid.innerHTML=Object.entries(DEPTS).map(([k,d])=>`
+    <div class="sos-btn ${k}" onclick="sendQuickSOS('${k}')" style="border-color:${d.color}44;background:var(--bg2);">
+      <span class="sos-icon">${d.icon}</span>
+      <div class="sos-name" style="color:${d.color};">${d.label}</div>
+      <div class="sos-num">${d.num}</div>
+    </div>`).join('');
+  document.getElementById('quickSOSModal').classList.add('open');
+}
+function closeQuickSOS(){document.getElementById('quickSOSModal').classList.remove('open');}
+function sendQuickSOS(type){
+  closeQuickSOS();
+  const loc=userLoc||{lat:16.5449+(Math.random()-.5)*.01,lng:81.5212+(Math.random()-.5)*.01};
+  if(!userLoc)grabLocationFallback();
+  const d=DEPTS[type];
+  const rec={
+    id:Date.now().toString(),type,
+    senderName:curUser.name,senderEmail:curUser.email,senderPhone:curUser.phone||'N/A',
+    message:'⚡ QUICK SOS — '+d.label+' needed at this location',
+    scenario:'quick_sos',scenarioLabel:'Quick SOS',
+    lat:loc.lat,lng:loc.lng,
+    accuracy:locAccuracy||999,
+    ts:new Date().toISOString(),status:'new',
+  };
+  dispatchAlert(rec);
+}
+
+function sendAlert(){
+  const msg=document.getElementById('alertMsg').value.trim();
+  const btn=document.getElementById('modalSendBtn');
+  if(!selScenario&&!msg){toast('⚠️ Select a scenario or describe the situation');return;}
+  if(!curUser){toast('⚠️ Not logged in');return;}
+  if(!userLoc)grabLocationFallback();
+  btn.disabled=true;btn.textContent='SENDING…';
+  const sc=SCENARIOS[curAlertType]?.find(s=>s.id===selScenario);
+  const rec={
+    id:Date.now().toString(),type:curAlertType,
+    senderName:curUser.name,senderEmail:curUser.email,senderPhone:curUser.phone||'N/A',
+    message:msg||(sc?.text||'Emergency'),
+    scenario:selScenario||'other',
+    scenarioLabel:sc?sc.icon+' '+sc.text:'Emergency',
+    lat:userLoc.lat,lng:userLoc.lng,
+    accuracy:locAccuracy||999,
+    ts:new Date().toISOString(),status:'new',
+  };
+  dispatchAlert(rec);
+  btn.disabled=false;btn.textContent='🚨 SEND NOW';
+  closeModal();
+}
+function dispatchAlert(rec){
+  pushAlert(rec);bc.postMessage({t:'r'});
+  const isLive=peerConns.length>0;
+  if(isLive)broadcast({type:'NEW_ALERT',alert:rec});
+  else if(peer?.open)connectToAdmins(roomCode);
+  // log it
+  const log=document.getElementById('userLog');
+  const emp=document.getElementById('logEmpty');if(emp)emp.remove();
+  const d=DEPTS[rec.type];
+  const item=document.createElement('div');
+  item.className='log-item';item.style.setProperty('--lc',d.color);
+  item.innerHTML=`<div class="log-type">${d.icon} ${d.label}</div>
+    <div class="log-meta">${new Date(rec.ts).toLocaleTimeString()} · ${rec.scenarioLabel}</div>
+    <div class="log-msg">${rec.message.slice(0,70)}${rec.message.length>70?'…':''}</div>
+    <div class="log-delivery" style="color:${isLive?'var(--green)':'var(--amber)'};">${isLive?'✓ Delivered live':'⏳ Saved locally — will sync when admin connects'}</div>`;
+  log.prepend(item);
+  flash();
+  toast('🚨 Alert sent — '+d.label+'!',rec.senderName+' · '+rec.scenarioLabel,'ok');
+}
+
+/* ══ ADMIN INBOX ══ */
+function refreshInbox(){
+  if(!curAdmin)return;
+  const type=curAdmin.type;
+  const all=readAlerts(),mine=all.filter(a=>a.type===type),count=mine.length;
+  const se=id=>{const e=document.getElementById(id);if(e)e.textContent=count;};
+  se('adminCount');se('inboxBadge');se('inboxBadgeDesk');se('tabBadge');
+  const hud='📍 '+count+' INCIDENT'+(count!==1?'S':'');
+  const se2=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  se2('mapHudMob',hud);se2('mapHudDesk','📍 '+count+' ACTIVE INCIDENT'+(count!==1?'S':''));
+  const nw=mine.filter(a=>a.status==='new').length;
+  const di=mine.filter(a=>a.status==='dispatched').length;
+  const re=mine.filter(a=>a.status==='resolved').length;
+  ['sNew','sNewD'].forEach(id=>se2(id,nw));
+  ['sDis','sDisD'].forEach(id=>se2(id,di));
+  ['sRes','sResD'].forEach(id=>se2(id,re));
+  ['sTot','sTotD'].forEach(id=>se2(id,count));
+
+  if(count>lastSeenCount){
+    const newest=mine.slice(lastSeenCount);
+    newest.forEach(r=>{
+      const d=DEPTS[r.type];
+      toast('🚨 '+d.icon+' '+d.label+' ALERT',r.senderName+' · '+r.scenarioLabel,'');
+    });
+    flash();
+    if(!sirenMuted){sirenStart();}else{
+      sirenMuted=false;
+      document.getElementById('sirenCtrl').classList.remove('muted');
+      document.getElementById('sirenLbl').textContent='ALERT';
+      sirenStart();
+    }
+    const r=mine[mine.length-1];
+    if(r){
+      const d=DEPTS[r.type];
+      const tip=r.scenario&&SCENARIO_TIPS[r.scenario]?'⚠️ First responder tip: '+SCENARIO_TIPS[r.scenario]:'';
+      const aiMsg=`🚨 NEW ${d.label} ALERT!\nFrom: ${r.senderName} (${r.senderPhone})\nScenario: ${r.scenarioLabel}\nMessage: "${r.message.slice(0,60)}"\nGPS: ${parseFloat(r.lat).toFixed(4)}°N ${parseFloat(r.lng).toFixed(4)}°E ±${r.accuracy}m\n\n→ Dispatch nearest ${d.label.toLowerCase()} unit immediately\n→ Emergency number: ${d.num}\n${tip}`;
+      setTimeout(()=>{addAaiMsg(aiMsg,'bot','adminAiMsgsMob');addAaiMsg(aiMsg,'bot','adminAiMsgsDesk');},500);
+    }
+    lastSeenCount=count;
+  }
+  buildInboxCards('adminInbox',mine);
+  buildInboxCards('adminInboxDesk',mine);
+  updateMapPins(mine);
+}
+
+function buildInboxCards(containerId,mine){
+  const el=document.getElementById(containerId);if(!el)return;
+  if(!mine.length){
+    el.innerHTML=`<div style="color:var(--text3);font-size:.6rem;text-align:center;padding:28px 12px;font-family:var(--mono);line-height:2.2;">Listening for alerts…<br><span style="font-size:.52rem;">Room: <strong style="color:var(--cyan);">${roomCode}</strong></span></div>`;
+    return;
+  }
+  el.innerHTML=[...mine].reverse().map(a=>{
+    const d=DEPTS[a.type],ts=new Date(a.ts).toLocaleTimeString();
+    const acc=a.accuracy<100?'<span style="color:var(--green);">±'+a.accuracy+'m</span>':a.accuracy<500?'<span style="color:var(--amber);">±'+a.accuracy+'m</span>':'<span style="color:var(--text3);">±'+a.accuracy+'m</span>';
+    return`<div class="alert-card${a.id===selAlertId?' sel':''}" style="--ac:${d.color};" onclick="selectAlert('${a.id}')">
+      <div class="ac-top">
+        <div class="ac-type">${a.status==='new'?'<span class="new-ping"></span>':''}${d.icon} ${d.label}</div>
+        <span class="ac-status-badge ${a.status}">${a.status.toUpperCase()}</span>
+      </div>
+      <div class="ac-sender">👤 ${a.senderName} · 📱 ${a.senderPhone}</div>
+      <div class="ac-time">⏱️ ${ts}</div>
+      <div class="ac-msg">${a.message.slice(0,65)}${a.message.length>65?'…':''}</div>
+      <div class="ac-coords-line">📍 ${parseFloat(a.lat).toFixed(5)}°N ${parseFloat(a.lng).toFixed(5)}°E ${acc}</div>
+      ${a.scenarioLabel?`<div class="ac-scenario">${a.scenarioLabel}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selectAlert(id){
+  selAlertId=id;
+  const a=readAlerts().find(x=>x.id===id);if(!a)return;
+  const d=DEPTS[a.type];
+  const sc=SCENARIO_TIPS[a.scenario]||'';
+  const detailHTML=`
+    <div class="detail-type-row">
+      <div class="detail-type-badge" style="background:${d.color}18;color:${d.color};border:1px solid ${d.color}33;">${d.icon} ${d.label}</div>
+    </div>
+    ${a.scenarioLabel?`<div class="detail-scenario-box">
+      <div class="detail-scenario-title">SCENARIO</div>
+      <div class="detail-scenario-text">${a.scenarioLabel}</div>
+      ${sc?`<div style="margin-top:6px;font-size:.61rem;color:var(--amber);font-family:var(--mono);line-height:1.6;">⚠️ ${sc}</div>`:''}
+    </div>`:''}
+    <div class="detail-row"><span class="detail-lbl">Sender</span><span class="detail-val">${a.senderName}<br><span style="font-size:.58rem;color:var(--text3);">${a.senderEmail}</span></span></div>
+    <div class="detail-row"><span class="detail-lbl">Phone</span><span class="detail-val">${a.senderPhone}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Time</span><span class="detail-val">${new Date(a.ts).toLocaleString()}</span></div>
+    <div class="detail-row"><span class="detail-lbl">GPS</span><span class="detail-val mono" style="color:var(--cyan);font-size:.62rem;">${parseFloat(a.lat).toFixed(5)}°N<br>${parseFloat(a.lng).toFixed(5)}°E<br><span style="color:${a.accuracy<100?'var(--green)':a.accuracy<500?'var(--amber)':'var(--red)'};">±${a.accuracy}m</span></span></div>
+    <div class="detail-row"><span class="detail-lbl">Message</span><span class="detail-val">${a.message}</span></div>
+    <button class="act-btn act-dispatch" onclick="doDispatch()">🚨 DISPATCH RESPONSE</button>
+    <button class="act-btn act-contact" onclick="doContact()">📞 CONTACT CITIZEN</button>
+    <button class="act-btn act-resolve" onclick="doResolve()">✅ MARK RESOLVED</button>`;
+  ['detContentMob','detContentDesk'].forEach(cid=>{
+    const c=document.getElementById(cid);if(!c)return;
+    c.innerHTML=detailHTML;c.style.display='block';
+  });
+  ['detEmptyMob','detEmptyDesk'].forEach(eid=>{
+    const e=document.getElementById(eid);if(e)e.style.display='none';
+  });
+  if(adminMapL)adminMapL.setView([parseFloat(a.lat),parseFloat(a.lng)],16);
+  if(adminMapMobileL)adminMapMobileL.setView([parseFloat(a.lat),parseFloat(a.lng)],16);
+  if(isMobile()){
+    const tab=document.querySelectorAll('.admin-tab')[2];
+    if(tab)showAdminTab('tab-detail',tab);
+  }
+  refreshInbox();
+}
+
+function updateMapPins(alerts){
+  [adminMapL,adminMapMobileL].forEach(m=>{
+    if(!m)return;
+    Object.values(adminPins).forEach(p=>{try{m.removeLayer(p);}catch(e){}});
+  });
+  adminPins={};
+  alerts.forEach(a=>{
+    const d=DEPTS[a.type],sz=12,isNew=a.status==='new';
+    const ic=L.divIcon({className:'',html:`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${d.color};border:2px solid #fff;box-shadow:0 0 ${sz}px ${d.color};${isNew?'animation:markerPulse 1.2s ease-in-out infinite alternate;':''}">${isNew?`<div style="position:absolute;inset:-5px;border-radius:50%;border:2px solid ${d.color};opacity:.4;animation:markerRing 1.6s ease-out infinite;"></div>`:''}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+    const popup=`<div style="color:var(--text,#dff0fb);min-width:140px;font-family:sans-serif;font-size:12px;">
+      <div style="color:${d.color};font-weight:700;margin-bottom:3px;">${d.icon} ${d.label}</div>
+      <div style="font-weight:600;">${a.senderName}</div>
+      <div style="font-size:.85em;color:#89b8cc;margin-top:2px;">${a.scenarioLabel||''}</div>
+      <div style="font-size:.8em;color:#89b8cc;">${a.message.slice(0,45)}</div>
+      <div style="font-size:.75em;color:${d.color};margin-top:3px;">Status: ${a.status}</div>
+    </div>`;
+    [adminMapL,adminMapMobileL].forEach(m=>{
+      if(!m)return;
+      const marker=L.marker([parseFloat(a.lat),parseFloat(a.lng)],{icon:ic}).addTo(m);
+      marker.bindPopup(popup,{className:'leaflet-dark'});
+      marker.on('click',()=>selectAlert(a.id));
+      adminPins[a.id]=(adminPins[a.id]||marker);
+    });
+  });
+}
+
+/* ══ ACTIONS ══ */
+function doDispatch(){
+  if(!selAlertId)return;
+  updateAlert(selAlertId,{status:'dispatched'});
+  broadcast({type:'UPDATE_ALERT',id:selAlertId,ch:{status:'dispatched'}});
+  const a=readAlerts().find(x=>x.id===selAlertId);
+  if(a)toast('🚨 Dispatched',DEPTS[a.type].icon+' units en route · '+a.senderName,'ok');
+  refreshInbox();selectAlert(selAlertId);
+}
+function doContact(){
+  if(!selAlertId)return;
+  const a=readAlerts().find(x=>x.id===selAlertId);
+  if(!a)return;
+  if(isMobile()&&a.senderPhone&&a.senderPhone!=='N/A'){window.location.href='tel:'+a.senderPhone;}
+  else toast('📞 '+a.senderName,'Phone: '+a.senderPhone,'info');
+}
+function doResolve(){
+  if(!selAlertId)return;
+  updateAlert(selAlertId,{status:'resolved'});
+  broadcast({type:'UPDATE_ALERT',id:selAlertId,ch:{status:'resolved'}});
+  ['detContentMob','detContentDesk'].forEach(cid=>{const c=document.getElementById(cid);if(c)c.style.display='none';});
+  ['detEmptyMob','detEmptyDesk'].forEach(eid=>{const e=document.getElementById(eid);if(e){e.style.display='block';}});
+  selAlertId=null;
+  // Stop and mute siren — incident is resolved
+  sirenKill();
+  sirenMuted=true;
+  const ctrl=document.getElementById('sirenCtrl');
+  if(ctrl)ctrl.classList.add('muted');
+  const lbl=document.getElementById('sirenLbl');
+  if(lbl)lbl.textContent='MUTED';
+  toast('✅ Incident Resolved','Siren stopped','ok');
+  refreshInbox();
+}
+
+/* ══ ADMIN TABS ══ */
+function showAdminTab(id,btn){
+  document.querySelectorAll('.admin-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='tab-map')setTimeout(()=>{if(adminMapMobileL)adminMapMobileL.invalidateSize();},200);
+}
+
+/* ══ SIREN ══ */
+function sirenStart(){
+  if(sirenActive)return;
+  try{
+    if(!sirenCtx)sirenCtx=new(window.AudioContext||window.webkitAudioContext)();
+    if(sirenCtx.state==='suspended')sirenCtx.resume();
+    if(sirenOsc)try{sirenOsc.stop();}catch(e){}
+    sirenOsc=sirenCtx.createOscillator();
+    sirenGain=sirenCtx.createGain();
+    sirenOsc.type='sawtooth';sirenOsc.frequency.value=700;sirenGain.gain.value=.07;
+    sirenOsc.connect(sirenGain);sirenGain.connect(sirenCtx.destination);
+    sirenOsc.start();sirenActive=true;doWail();
+  }catch(e){}
+}
+function doWail(){
+  if(!sirenActive||!sirenOsc)return;
+  const t=sirenCtx.currentTime;
+  sirenOsc.frequency.cancelScheduledValues(t);
+  sirenOsc.frequency.setValueAtTime(700,t);
+  sirenOsc.frequency.linearRampToValueAtTime(1100,t+.5);
+  sirenOsc.frequency.linearRampToValueAtTime(700,t+1);
+  setTimeout(doWail,1060);
+}
+function sirenKill(){sirenActive=false;if(sirenOsc)try{sirenOsc.stop();}catch(e){}sirenOsc=null;}
+function toggleSiren(){
+  sirenMuted=!sirenMuted;
+  const ctrl=document.getElementById('sirenCtrl');
+  ctrl.classList.toggle('muted',sirenMuted);
+  document.getElementById('sirenLbl').textContent=sirenMuted?'MUTED':'ALERT';
+  if(!sirenMuted){sirenStart();toast('🚨 Siren active','Tap to mute','info');}
+  else{if(sirenGain)sirenGain.gain.value=0;sirenKill();toast('🔇 Siren muted','','info');}
+}
+
+/* ══ AI ══ */
+const CITIZEN_SYS=`You are a helpful AI assistant in the Crisis Connect emergency app for Bhimavaram, Andhra Pradesh, India. Help citizens with:
+1. EMERGENCY PROCEDURES: Step-by-step guides for fire, flood, medical, crime. Keep it brief and numbered.
+2. FIRST AID: CPR, choking, severe bleeding, burns, fractures, snake bites, unconscious person.
+3. BHIMAVARAM EMERGENCY NUMBERS: Police 100 | Bhimavaram Police Station 08816-223100 | Ambulance 108 | Fire 101 | Flood/Disaster 1070 | Women 1091 | Child 1098 | Govt General Hospital 08816-224455
+4. LOCAL HOSPITALS: Govt General Hospital Bhimavaram, Konaseema Hospital, KIMS Bhimavaram, Star Hospital, Bhimavaram ENT Hospital
+5. GOVT PROCESSES: FIR filing, ration card, Aadhaar updates, disaster relief claims, PMJAY health scheme
+6. GENERAL HELP: Any question. Respond in English; offer Telugu if asked.
+Rules: Under 180 words. Use emojis and numbered steps. Critical actions first. Be calm, clear, actionable.`;
+
+async function callClaude(systemPrompt,userMsg){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,system:systemPrompt,messages:[{role:'user',content:userMsg}]})
+  });
+  const d=await r.json();return d.content?.[0]?.text||null;
+}
+
+async function sendAiMsg(){
+  const inp=document.getElementById('aiInput'),msg=inp.value.trim();if(!msg)return;
+  inp.value='';document.getElementById('aiSendBtn').disabled=true;
+  addMsg('aiMessages',msg,'user');
+  const t=addTyping('aiMessages');
+  try{const res=await callClaude(CITIZEN_SYS,msg);t.remove();addMsg('aiMessages',res||'⚠️ Police: 100 · Ambulance: 108 · Fire: 101 · Disaster: 1070','bot');}
+  catch(e){t.remove();addMsg('aiMessages','⚠️ AI offline.\n📞 Police: 100 · Ambulance: 108 · Fire: 101 · Disaster: 1070 · Women: 1091','bot');}
+  document.getElementById('aiSendBtn').disabled=false;
+}
+function aiQ(q){document.getElementById('aiInput').value=q;sendAiMsg();}
+
+function getAdminSys(){
+  const mine=readAlerts().filter(a=>a.type===curAdmin?.type);
+  const ctx=mine.length?'Active incidents: '+mine.slice(-3).map(a=>`${a.scenarioLabel} by ${a.senderName}: "${a.message.slice(0,35)}"`).join('; '):'No active alerts.';
+  return`You are an AI dispatch assistant for ${curAdmin?.type?.toUpperCase()||'EMERGENCY'} in Bhimavaram, West Godavari, AP. Help with dispatch decisions, SOPs, resource coordination, and triage. Context: ${ctx}. Be concise, professional, and action-oriented. Under 200 words.`;
+}
+async function sendAdminAiMob(){
+  const inp=document.getElementById('adminAiInputMob'),msg=inp.value.trim();if(!msg)return;inp.value='';
+  addAaiMsg(msg,'user','adminAiMsgsMob');
+  const t=addTyping('adminAiMsgsMob');
+  try{const r=await callClaude(getAdminSys(),msg);t.remove();addAaiMsg(r||'Follow standard protocols.','bot','adminAiMsgsMob');}
+  catch(e){t.remove();addAaiMsg('AI offline. Use standard protocols.\nPolice: 100 | Ambulance: 108 | Fire: 101 | Disaster: 1070','bot','adminAiMsgsMob');}
+}
+async function sendAdminAiDesk(){
+  const inp=document.getElementById('adminAiInputDesk'),msg=inp.value.trim();if(!msg)return;inp.value='';
+  addAaiMsg(msg,'user','adminAiMsgsDesk');
+  const t=addTyping('adminAiMsgsDesk');
+  try{const r=await callClaude(getAdminSys(),msg);t.remove();addAaiMsg(r||'Follow standard protocols.','bot','adminAiMsgsDesk');}
+  catch(e){t.remove();addAaiMsg('AI offline. Follow standard protocols.','bot','adminAiMsgsDesk');}
+}
+
+function addMsg(cid,text,role){
+  const c=document.getElementById(cid);if(!c)return;
+  const d=document.createElement('div');d.className='ai-msg '+role;d.textContent=text;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addAaiMsg(text,role,cid){
+  const c=document.getElementById(cid);if(!c)return;
+  const d=document.createElement('div');d.className='aai-msg '+role;d.textContent=text;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addTyping(cid){
+  const c=document.getElementById(cid);if(!c)return{remove:()=>{}};
+  const d=document.createElement('div');
+  const isAai=cid.startsWith('adminAi');
+  d.className=(isAai?'aai-msg bot':'ai-msg bot');
+  d.innerHTML='<div class="typing-dots"><span></span><span></span><span></span></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;return d;
+}
+
+/* ══ UTILS ══ */
+function flash(){const f=document.createElement('div');f.className='flash-fx';document.body.appendChild(f);setTimeout(()=>f.remove(),800);}
+function toast(title,msg='',type='error'){
+  const s=document.getElementById('toastStack');
+  const t=document.createElement('div');t.className='toast '+(type||'');
+  t.innerHTML=`<div class="toast-title">${title}</div>${msg?`<div class="toast-sub">${msg}</div>`:''}`;
+  t.onclick=()=>t.remove();s.appendChild(t);
+  setTimeout(()=>{if(t.parentNode)t.remove();},5200);
+}
+window.addEventListener('resize',()=>{invalidateMaps();});
+document.addEventListener('touchend',e=>{if(e.target.tagName==='BUTTON'||e.target.closest('button'))e.preventDefault();},{passive:false});
+</script>
+</body>
+</html>
